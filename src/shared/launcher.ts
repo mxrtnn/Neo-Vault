@@ -5,6 +5,7 @@ export interface LauncherConfig {
   cores: Partial<Record<RetroSystem, string>>
   mamePath?: string
   arcadeRomPaths?: string[]
+  bundledLibraryRoot?: string
   bindings: Record<string, string>
 }
 export interface LauncherEvent {

@@ -1,0 +1,13 @@
+Neo-Vault Arcade Edition - MAME 0.277
+
+MAME is a separate, unmodified executable developed by MAMEdev and contributors.
+Its license and notices are in runtime/mame-0277/COPYING.
+
+Exact official release and corresponding source:
+https://github.com/mamedev/mame/releases/tag/mame0277
+https://github.com/mamedev/mame/releases/download/mame0277/mame0277s.exe
+
+Source tag:
+https://github.com/mamedev/mame/tree/mame0277
+
+No game ROMs, BIOS files or commercial game collection are included.

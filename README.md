@@ -3,7 +3,48 @@ A desktop launcher for retro collections, inspired by HyperSpin and developed wi
 
 El objetivo es convertir una biblioteca local en una experiencia cómoda para jugar desde una ventana, una pantalla completa o un equipo dedicado. Neo-Vault se encarga de la presentación y la organización; la ejecución de los juegos se delegará en emuladores externos.
 
-> Proyecto en desarrollo. Se pueden explorar catálogos y gestionar perfiles y favoritos. NES/SNES utilizan RetroArch y arcade utiliza MAME 0.277. La prueba real de Pong sin ROM externa terminó correctamente sin video ni audio; las pruebas visuales y de mando físico siguen pendientes.
+> Edición actual para Windows: solo MAME 0.277 es jugable. Las demás consolas y juegos son vistas de muestra. El ejecutable ligero conecta ROMs externas. El ZIP personal incorpora la colección local verificada; sus juegos no se publican en este repositorio.
+
+## Paquete personal completo
+
+`scripts/package-personal.ps1` genera un ZIP64 con la aplicación, MAME y los archivos necesarios para los 5.370 sets y variantes aceptados por la auditoría local. Usa el informe y el plan de `data/arcade` y `work`, sin modificar los originales ni incluir los RAR. Requiere Python y 7-Zip, y la aplicación compilada en `dist/win-unpacked`.
+
+Extrae todo el ZIP y abre `neo-vault.exe`: el manifiesto relativo reconoce la colección incluso al mover la carpeta. Los perfiles permanecen en los datos del usuario de Windows. `dist/full-release.json` registra el tamaño exacto, espacio extraído y SHA-256 para mostrar en la futura página antes de descargar. Este paquete personal no acredita derechos para publicar sus ROMs.
+
+## Ejecutable descargable de Windows
+
+`dist/Neo-Vault-0.1.0-Windows-x64.exe` es una descarga autoextraíble de 64 bits. Incluye Neo-Vault,
+MAME 0.277, el catálogo, los controles y las licencias; excluye ROMs, BIOS, RetroArch, MAME 0.289
+y los datos personales. No necesita Node.js ni VS Code para utilizarse.
+
+La primera ejecución prepara el programa en `%LOCALAPPDATA%/Programs/Neo-Vault/versions/`.
+Las siguientes reutilizan esa versión. La configuración, los perfiles y guardados de la app instalada
+se conservan en el directorio de usuario de Electron (`%APPDATA%/Neo-Vault`), separado del programa.
+En desarrollo se conserva la ubicación previa del proyecto. Las rutas de MAME se resuelven desde
+la ubicación del ejecutable; una referencia a un MAME que ya no existe vuelve al componente incluido.
+
+Para usar una colección existente, abre **Configuración → Información → Conectar mi colección**.
+Se selecciona la carpeta que ya contiene ZIP y CHD; no se duplica ni se descarga. En un segundo PC
+debes llevar esa carpeta de juegos por separado y seleccionarla allí. Las imágenes remotas de
+referencia requieren Internet; MAME y su catálogo se incluyen localmente.
+
+Para reproducir la descarga desde una terminal Windows con Node configurado:
+
+```powershell
+npm run setup:mame
+npm run build:exe
+```
+
+El script prepara 7-Zip oficial dentro de `work/`, empaqueta solo MAME y usa el compilador .NET
+Framework x64 de Windows para generar el lanzador. `npm run build:win` conserva la alternativa
+NSIS. En el entorno automatizado, los compiladores NSIS fallaron por un error de reasignación de
+DLL; el ejecutable autoextraíble se generó y se comprobó extrayéndolo desde su propio archivo.
+La compilación actual no está firmada digitalmente. `dist/release.json` contiene su tamaño y SHA-256.
+
+Antes de publicar una página de descarga deben acompañarse los avisos y las fuentes correspondientes
+de MAME y 7-Zip, junto con `build/bootstrap.cs` y los scripts de compilación. La fuente oficial de
+MAME está preparada por separado en `dist/source/`; no se suma al peso del ejecutable del usuario.
+Los informes de comprobación del paquete y del arranque de juegos están en `work/`, fuera de Git.
 
 ## Propósito
 

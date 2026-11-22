@@ -29,7 +29,7 @@ $stage = Join-Path $projectRoot ('work/mame-stage-' + [guid]::NewGuid().ToString
 New-Item -ItemType Directory -Force $stage | Out-Null
 $entries = & tar -tf $archive
 if ($LASTEXITCODE -ne 0) { throw 'No se pudo leer la distribucion oficial.' }
-$selected = @($entries | Where-Object { $_ -in @('mame.exe','COPYING','uismall.bdf') -or $_ -match '^(bgfx|artwork/bgfx)/.+[^/]$' })
+$selected = @($entries | Where-Object { $_ -in @('mame.exe','COPYING','uismall.bdf') -or $_ -match '^(bgfx|artwork/bgfx|docs/legal)/.+[^/]$' })
 foreach ($entry in $selected) { if ($entry -match '(^|/)\.\.(/|$)|^[\\/]|^[A-Za-z]:') { throw 'Ruta no valida en el paquete.' } }
 $listFile = Join-Path $stage 'extract-list.txt'
 [System.IO.File]::WriteAllLines($listFile, $selected, [System.Text.UTF8Encoding]::new($false))

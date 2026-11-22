@@ -1,10 +1,12 @@
 {
   "name": "neo-vault",
-  "version": "1.0.0",
-  "description": "An Electron application with React and TypeScript",
+  "version": "0.1.0",
+  "description": "Neo-Vault: biblioteca arcade para Windows con MAME y vistas de muestra de consolas retro",
   "main": "./out/main/index.js",
-  "author": "example.com",
-  "homepage": "https://electron-vite.org",
+  "author": "mxrtnn",
+  "homepage": "https://github.com/mxrtnn/Neo-Vault",
+  "private": true,
+  "license": "UNLICENSED",
   "scripts": {
     "setup:mame": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-mame.ps1",
     "setup:snes": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-snes.ps1",
@@ -20,7 +22,9 @@
     "build": "npm run typecheck && electron-vite build",
     "postinstall": "install-electron && electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
-    "build:win": "npm run build && electron-builder --win",
+    "build:win": "npm run build && node scripts/package-windows.cjs",
+    "build:exe": "npm run build && node scripts/package-windows.cjs --unpacked && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-bootstrap.ps1",
+    "verify:win": "node scripts/verify-windows.cjs",
     "build:mac": "electron-vite build && electron-builder --mac",
     "build:linux": "electron-vite build && electron-builder --linux"
   },

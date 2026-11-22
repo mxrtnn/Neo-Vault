@@ -1,8 +1,17 @@
 appId: com.neovault.desktop
-productName: neo-vault
+productName: Neo-Vault
+compression: maximum
+toolsets:
+  nsis: 1.2.1
+electronDist: node_modules/electron/dist
 directories:
   buildResources: build
 files:
+  - out/**/*
+  - resources/icon.png
+  - resources/icon.ico
+  - resources/licenses/**/*
+  - package.json
   - '!runtime/**'
   - '!ROMS/**'
   - '!scripts/**'
@@ -18,12 +27,32 @@ files:
 asarUnpack:
   - resources/**
 extraFiles:
-  - from: runtime
-    to: runtime
+  - from: resources/licenses
+    to: licenses
+  - from: runtime/mame-0277
+    to: runtime/mame-0277
+    filter:
+      - mame.exe
+      - COPYING
+      - docs/legal/**/*
+      - uismall.bdf
+      - bgfx/**/*
+      - artwork/bgfx/**/*
+      - neo-vault-runtime.json
 win:
+  target:
+    - target: nsis
+      arch: [x64]
   icon: build/icon.ico
   executableName: neo-vault
 nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
@@ -48,6 +77,4 @@ linux:
 appImage:
   artifactName: ${name}-${version}.${ext}
 npmRebuild: false
-publish:
-  provider: generic
-  url: https://example.com/auto-updates
+publish: null

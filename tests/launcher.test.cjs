@@ -71,7 +71,10 @@ test('launcher persists choices, handles cancellation, launches without shell an
   let child
   let failSpawn = false
   const fakeElectron = {
-    app: { isPackaged: true, getPath: () => path.join(root, 'NeoVault.exe') },
+    app: {
+      isPackaged: true,
+      getPath: (name) => (name === 'userData' ? root : path.join(root, 'NeoVault.exe'))
+    },
     BrowserWindow: { fromWebContents: () => window },
     dialog: {
       showOpenDialog: async () => ({ canceled: !nextFile, filePaths: nextFile ? [nextFile] : [] })

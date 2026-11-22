@@ -1,5 +1,7 @@
 import { registerArcade, prepareArcadeLaunch } from './arcade'
 import { arcadeFileTitle } from './arcadePlan'
+import { vaultPaths, includedMamePaths } from './vaultPaths'
+import { applyBundledLibrary, readBundledLibrary } from './bundledLibrary'
 import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { spawn } from 'node:child_process'
 import { mkdir, readFile, realpath, rename, stat, writeFile } from 'node:fs/promises'
@@ -23,11 +25,20 @@ let running = false
 let pending = false
 const empty = (): LauncherConfig => ({ retroarchPath: '', cores: {}, bindings: {} })
 export function registerLauncher(): void {
-  const projectRoot = app.isPackaged ? dirname(app.getPath('exe')) : resolve(__dirname, '../..')
+  const { storageRoot: projectRoot, runtimeRoot } = vaultPaths(
+    app.isPackaged,
+    app.getPath('exe'),
+    app.getPath('userData'),
+    resolve(__dirname, '../..')
+  )
   const dataRoot = join(projectRoot, 'data')
   const configFile = join(dataRoot, 'launcher.json')
-  const bundledRoot = join(projectRoot, 'runtime', 'retroarch')
+  const bundledRoot = join(runtimeRoot, 'runtime', 'retroarch')
+  let library: ReturnType<typeof readBundledLibrary> | undefined
   async function withBundled(config: LauncherConfig): Promise<LauncherConfig> {
+    library ??= readBundledLibrary(runtimeRoot)
+    const included = await library
+    if (included) config = applyBundledLibrary(config, runtimeRoot, included)
     const executable = join(bundledRoot, 'retroarch.exe')
     const snesCore = join(bundledRoot, 'cores', 'snes9x_libretro.dll')
     const exists = async (file: string): Promise<boolean> =>
@@ -35,15 +46,17 @@ export function registerLauncher(): void {
         (value) => value.isFile(),
         () => false
       )
+    let mamePath = config.mamePath && (await exists(config.mamePath)) ? config.mamePath : ''
+    if (!mamePath)
+      for (const candidate of includedMamePaths(runtimeRoot)) {
+        if (await exists(candidate)) {
+          mamePath = candidate
+          break
+        }
+      }
     return {
       ...config,
-      mamePath:
-        config.mamePath ||
-        ((await exists(join(projectRoot, 'runtime', 'mame-0277', 'mame.exe')))
-          ? join(projectRoot, 'runtime', 'mame-0277', 'mame.exe')
-          : (await exists(join(projectRoot, 'runtime', 'mame', 'mame.exe')))
-            ? join(projectRoot, 'runtime', 'mame', 'mame.exe')
-            : ''),
+      mamePath,
       retroarchPath: config.retroarchPath || ((await exists(executable)) ? executable : ''),
       cores: {
         ...config.cores,
@@ -56,6 +69,7 @@ export function registerLauncher(): void {
     try {
       const data = JSON.parse(await readFile(configFile, 'utf8')) as LauncherConfig
       if (
+        (data.bundledLibraryRoot !== undefined && typeof data.bundledLibraryRoot !== 'string') ||
         (data.mamePath !== undefined && typeof data.mamePath !== 'string') ||
         (data.arcadeRomPaths !== undefined &&
           (!Array.isArray(data.arcadeRomPaths) ||
