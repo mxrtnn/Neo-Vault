@@ -240,7 +240,7 @@ export default function GameLibrary({
     setSelectedIndex(length ? (((current + delta) % length) + length) % length : 0)
     setNotice('')
   }
-  const playable = system.id === 'nes' || system.id === 'snes' || system.id === 'arcade'
+  const playable = system.id === 'arcade'
   const arcadeGame = system.id === 'arcade' ? arcade?.arcadeByTitle.get(selected) : undefined
   const officialPage = arcadeGame ? arcade?.officialArcadePages[arcadeGame.id] : undefined
   const finalFight = arcade?.arcadeById.get('ffight')?.title
@@ -304,9 +304,7 @@ export default function GameLibrary({
   async function select(game = selected): Promise<void> {
     if (!game || busy || running) return
     if (!playable) {
-      setNotice(
-        'Por ahora se pueden ejecutar NES, SNES y MAME. Esta consola se conectará en una próxima etapa.'
-      )
+      setNotice('Vista de muestra. Esta edición de Neo-Vault ejecuta únicamente MAME.')
       return
     }
     if (configError || !config) {
@@ -679,21 +677,23 @@ export default function GameLibrary({
                 <div className="game-actions">
                   <button
                     className="primary"
-                    disabled={busy || running}
+                    disabled={busy || running || !playable}
                     onClick={() => {
                       void select()
                     }}
                   >
                     <Play size={18} />
-                    {busy
-                      ? 'PREPARANDO…'
-                      : running
-                        ? 'EN EJECUCIÓN'
-                        : bound || arcadeGame?.romless
-                          ? 'JUGAR'
-                          : officialPage
-                            ? 'VER DESCARGA OFICIAL'
-                            : 'SELECCIONAR JUEGO'}
+                    {!playable
+                      ? 'VISTA DE MUESTRA'
+                      : busy
+                        ? 'PREPARANDO…'
+                        : running
+                          ? 'EN EJECUCIÓN'
+                          : bound || arcadeGame?.romless
+                            ? 'JUGAR'
+                            : officialPage
+                              ? 'VER DESCARGA OFICIAL'
+                              : 'SELECCIONAR JUEGO'}
                   </button>
                   <button
                     className="favorite-action"

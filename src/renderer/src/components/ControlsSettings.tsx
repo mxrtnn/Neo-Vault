@@ -291,8 +291,8 @@ export default function ControlsSettings({
           Assignments (general) → User Interface → Pause.
         </p>
         <p>
-          Estos ajustes de juego se aplican a MAME. Los controles dentro de NES/SNES se configuran
-          desde RetroArch.
+          Estos ajustes de juego se aplican a MAME. Las demás consolas son vistas de muestra en esta
+          edición.
         </p>
       </section>
       {notice && (

@@ -265,7 +265,7 @@ export default function App(): React.JSX.Element {
                 </div>
                 <div>
                   <small>COLECCIÓN</small>
-                  <strong>POR CONFIGURAR</strong>
+                  <strong>{system.id === 'arcade' ? 'MAME DISPONIBLE' : 'VISTA DE MUESTRA'}</strong>
                 </div>
               </div>
               <button
@@ -424,9 +424,8 @@ export default function App(): React.JSX.Element {
                 <Settings2 size={32} />
                 <h2>Preparando tu colección</h2>
                 <p>
-                  Puedes conectar RetroArch para NES y SNES arriba. El catálogo de las demás
-                  consolas es de referencia. MAME dispone de un catálogo local incluido con
-                  Neo-Vault.
+                  Esta edición ejecuta únicamente MAME. Las demás consolas y sus juegos son vistas
+                  de muestra. Conecta tu carpeta de ROMs para jugar tu colección local.
                 </p>
                 <p>
                   Los favoritos se guardan automáticamente por perfil en este equipo. La estética

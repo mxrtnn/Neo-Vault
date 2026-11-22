@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CheckCircle2, Download, FolderOpen } from 'lucide-react'
+import { CheckCircle2, FolderOpen } from 'lucide-react'
 import type { LauncherConfig } from '../../../shared/launcher'
 import { useLauncher } from '../hooks/useLauncher'
 export default function EmulationSettings(): React.JSX.Element {
@@ -12,7 +12,7 @@ export default function EmulationSettings(): React.JSX.Element {
       const next = await action()
       if (next) {
         setConfig(next)
-        setNotice('Configuración guardada en data/launcher.json.')
+        setNotice('Configuración guardada en este equipo.')
       }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'No se pudo guardar la configuración.')
@@ -25,34 +25,16 @@ export default function EmulationSettings(): React.JSX.Element {
       label: 'Arcade · MAME',
       file: config?.mamePath,
       action: () => window.api.launcher.chooseMame(),
-      hint: 'MAME 0.277 se prepara en runtime/mame-0277 para esta colección. La instalación anterior se conserva. Preparar desde la terminal: npm run setup:mame. Pong no necesita ROM externa.'
-    },
-    {
-      label: '1. RetroArch para Windows',
-      file: config?.retroarchPath,
-      action: () => window.api.launcher.chooseRetroarch(),
-      hint: 'Selecciona retroarch.exe de la versión oficial para Windows.'
-    },
-    {
-      label: '2. Nintendo NES · FCEUmm',
-      file: config?.cores.nes,
-      action: () => window.api.launcher.chooseCore('nes'),
-      hint: 'En RetroArch: Actualizador en línea → Descargador de núcleos → Nintendo NES / Famicom (FCEUmm). Selecciona cores/fceumm_libretro.dll.'
-    },
-    {
-      label: '3. Super Nintendo · Snes9x',
-      file: config?.cores.snes,
-      action: () => window.api.launcher.chooseCore('snes'),
-      hint: 'En RetroArch: Actualizador en línea → Descargador de núcleos → Nintendo SNES / SFC (Snes9x). Selecciona cores/snes9x_libretro.dll.'
+      hint: 'MAME 0.277 viene incluido. Pong permite probarlo sin ROM externa. Puedes seleccionar otro mame.exe si tu colección necesita otra versión.'
     }
   ]
   return (
     <section className="settings-panel emulation-settings">
-      <span className="eyebrow">PRIMERA INTEGRACIÓN / WINDOWS</span>
-      <h2>Emuladores incluidos</h2>
+      <span className="eyebrow">EDICIÓN ARCADE / WINDOWS</span>
+      <h2>MAME incluido</h2>
       <p>
-        SNES incluido: Neo-Vault detecta automáticamente runtime/retroarch. Para preparar otra copia
-        del proyecto ejecuta npm run setup:snes desde su terminal.
+        Esta edición ejecuta juegos arcade con MAME. Las demás consolas y sus juegos son vistas de
+        referencia; no incluyen emuladores ni archivos de juegos.
       </p>
       <button
         className="secondary"
@@ -63,17 +45,29 @@ export default function EmulationSettings(): React.JSX.Element {
         Detectar componentes incluidos
       </button>
       <p>
-        Instala RetroArch y solo los núcleos que necesites. Después asocia un archivo .nes, .sfc o
-        .smc desde el catálogo. Las demás consolas siguen disponibles para explorar.
+        Conecta una carpeta de ROMs existente. Neo-Vault registra sus rutas sin copiarla ni
+        descargarla. Mantén los ZIP y CHD en sus carpetas originales.
       </p>
-      <a
-        className="download-link"
-        href="https://www.retroarch.com/platforms.html"
-        target="_blank"
-        rel="noreferrer"
+      <button
+        className="primary"
+        disabled={busy || !config || !!error}
+        onClick={async () => {
+          setBusy(true)
+          try {
+            const result = await window.api.launcher.importArcadeFolder()
+            if (result) {
+              setConfig(result.config)
+              setNotice(result.message)
+            }
+          } catch (error) {
+            setNotice(error instanceof Error ? error.message : 'No se pudo conectar la colección.')
+          } finally {
+            setBusy(false)
+          }
+        }}
       >
-        <Download size={17} /> Descargar RetroArch desde su sitio oficial
-      </a>
+        <FolderOpen size={18} /> Conectar mi colección
+      </button>
       {rows.map((row) => (
         <div className="runtime-row" key={row.label}>
           <div>
@@ -96,13 +90,13 @@ export default function EmulationSettings(): React.JSX.Element {
         </div>
       ))}
       <p>
-        Los guardados y estados se separan por perfil, consola y título en data/profiles dentro de
-        Neo-Vault. Conserva esa carpeta al actualizar o mover la aplicación. No se activa la carga
-        automática de estados.
+        En la versión instalada, la configuración y los guardados se conservan en tu perfil de
+        Windows, separados de la carpeta del programa. Las actualizaciones no reemplazan esos datos.
+        La aplicación no copia tus ROMs y no guarda estados automáticamente.
       </p>
       <p>
-        La configuración de controles del launcher y la de RetroArch son independientes; comprueba
-        ambos antes de jugar. El acceso a memoria, estados y compatibilidad dependen del núcleo.
+        Usa Mandos para configurar Neo-Vault y MAME. Tab dentro del juego permite configurar sus
+        controles específicos; P o F5 pausa y reanuda.
       </p>
       {(notice || error) && (
         <p className="notice" role="status">
