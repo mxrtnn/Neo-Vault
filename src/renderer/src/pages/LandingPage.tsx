@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { ArrowDown, ArrowUpRight, Gamepad2, Joystick, Sparkles } from 'lucide-react'
+import brandIcon from '../../../../resources/icon.png'
 import '../styles/landing.scss'
 import '../styles/landing-extra.scss'
 import '../styles/landing-motion.scss'
@@ -56,7 +57,9 @@ export default function LandingPage(): React.JSX.Element {
       <div className="landing-scan" aria-hidden="true" />
       <header className="landing-nav">
         <a href="#top" className="landing-brand">
-          <span>NV</span>
+          <span className="landing-brand-icon">
+            <img src={brandIcon} alt="" />
+          </span>
           <b>
             NEO-VAULT<small>RETRO GAMING PLATFORM</small>
           </b>
@@ -318,7 +321,9 @@ export default function LandingPage(): React.JSX.Element {
       <footer className="landing-footer">
         <div className="landing-footer-top">
           <a className="landing-brand" href="#top">
-            <span>NV</span>
+            <span className="landing-brand-icon">
+              <img src={brandIcon} alt="" />
+            </span>
             <b>
               NEO-VAULT<small>THE CLASSICS NEVER FADE</small>
             </b>
