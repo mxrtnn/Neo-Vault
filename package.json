@@ -7,6 +7,9 @@
   "homepage": "https://github.com/mxrtnn/Neo-Vault",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "setup:mame": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-mame.ps1",
     "setup:snes": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-snes.ps1",
@@ -20,6 +23,8 @@
     "start": "electron-vite preview",
     "dev": "electron-vite dev",
     "build": "npm run typecheck && electron-vite build",
+    "build:site": "vite build --config site/vite.config.mjs",
+    "dev:site": "vite --config site/vite.config.mjs --host 127.0.0.1 --port 5174",
     "postinstall": "install-electron && electron-builder install-app-deps",
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && node scripts/package-windows.cjs",

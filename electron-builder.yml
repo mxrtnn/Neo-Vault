@@ -8,6 +8,7 @@ directories:
   buildResources: build
 files:
   - out/**/*
+  - '!out/renderer/downloads/**'
   - resources/icon.png
   - resources/icon.ico
   - resources/licenses/**/*

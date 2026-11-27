@@ -199,6 +199,9 @@ export default function App(): React.JSX.Element {
           </span>
         </button>
         <nav aria-label="Navegación principal">
+          <a href="?landing" className="site-link">
+            PÁGINA NEO-VAULT
+          </a>
           <button
             className={page === 'consoles' || page === 'games' ? 'active' : ''}
             onClick={() => setPage('consoles')}

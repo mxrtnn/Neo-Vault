@@ -387,3 +387,11 @@ Las marcas, imágenes y demás recursos de terceros pertenecen a sus respectivos
 ## Licencia del proyecto
 
 Pendiente de definir por su autor. Hasta que se añada una licencia explícita, no debe asumirse que el código tiene licencia MIT u otra licencia de código abierto.
+
+## Probar la landing retro
+
+Inicia la app de escritorio con `npm run dev` y abre `http://localhost:5173/?landing`, o usa el enlace **PÁGINA NEO-VAULT** en la barra. La landing web independiente se prueba con `npm run dev:site` y `http://localhost:5174/`.
+
+## Sitio promocional en Vercel
+
+La landing pública es una aplicación Vite/React independiente en `site/`. Se compila con `npm run build:site`; Vercel usa `vercel.json` para publicar `site/dist`. Conecta el repositorio `mxrtnn/Neo-Vault` en Vercel y deja la raíz del proyecto como `.`. La instalación omite scripts para que Vercel no descargue el runtime de Electron. El botón de descarga permanece desactivado por defecto: el ZIP personal de 9,34 GB contiene ROMs y no se debe publicar sin permisos. Cuando exista un instalador publicable, configura `VITE_DOWNLOAD_URL` en Vercel para activarlo.

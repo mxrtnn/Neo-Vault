@@ -80,6 +80,10 @@ input:focus-visible {
   padding: 10px 0;
   font-size: 14px;
 }
+.vault-header nav .site-link {
+  color: #c78aff;
+  text-decoration: none;
+}
 .vault-header nav .active {
   color: #ff3d74;
   box-shadow: 0 1px #ff3d74;

@@ -9,3 +9,5 @@ out
 /data/
 /runtime/
 /ROMS/
+/site/downloads/
+/site/dist/
