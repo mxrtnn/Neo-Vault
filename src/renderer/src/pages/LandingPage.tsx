@@ -1,13 +1,56 @@
+import { useEffect } from 'react'
 import { ArrowDown, ArrowUpRight, Gamepad2, Joystick, Sparkles } from 'lucide-react'
 import '../styles/landing.scss'
 import '../styles/landing-extra.scss'
+import '../styles/landing-motion.scss'
 
 const downloadUrl = import.meta.env.VITE_DOWNLOAD_URL as string | undefined
 const downloadBytes = 9340176812
 const installedBytes = 9882842034
 const gb = (bytes: number): string => `${(bytes / 1_000_000_000).toFixed(2)} GB`
 
+function LinkedinIcon(): React.JSX.Element {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.34H4.96V9.4h2.97v8.94ZM6.45 8.18a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44Zm11.9 10.16h-2.97v-4.35c0-1.04-.02-2.38-1.45-2.38-1.45 0-1.67 1.13-1.67 2.3v4.43H9.29V9.4h2.85v1.22h.04c.4-.75 1.37-1.54 2.82-1.54 3.02 0 3.58 1.99 3.58 4.57v4.69Z" />
+    </svg>
+  )
+}
+
+function GithubIcon(): React.JSX.Element {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.31-3.76-1.31-.5-1.29-1.24-1.63-1.24-1.63-1.01-.69.08-.68.08-.68 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.6 1.21 3.23.92.1-.72.39-1.21.71-1.49-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.15a10.6 10.6 0 0 1 5.55 0c2.1-1.45 3.04-1.15 3.04-1.15.61 1.54.23 2.68.12 2.96.72.78 1.15 1.78 1.15 3.01 0 4.29-2.62 5.23-5.12 5.5.4.35.76 1.03.76 2.08v3.07c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
+    </svg>
+  )
+}
+
 export default function LandingPage(): React.JSX.Element {
+  useEffect(() => {
+    const root = document.querySelector('.landing')
+    if (!root || !('IntersectionObserver' in window)) return
+    const targets = root.querySelectorAll<HTMLElement>(
+      '.landing-section, .landing-stats, .landing-footer, .landing-features article, .landing-steps article, .landing-spec'
+    )
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.12 }
+    )
+    targets.forEach((target, index) => {
+      target.classList.add('landing-reveal')
+      target.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 90}ms`)
+      observer.observe(target)
+    })
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div className="landing">
       <div className="landing-scan" aria-hidden="true" />
@@ -280,25 +323,54 @@ export default function LandingPage(): React.JSX.Element {
               NEO-VAULT<small>THE CLASSICS NEVER FADE</small>
             </b>
           </a>
-          <a href="#top">VOLVER ARRIBA ↑</a>
+          <a href="#top" className="landing-back-top">
+            VOLVER AL INICIO <ArrowUpRight size={15} />
+          </a>
         </div>
         <div className="landing-credit">
-          <p>[ UNA ARCADE HECHA CON CÓDIGO Y NOSTALGIA ]</p>
+          <p className="landing-footer-kicker">[ UNA ARCADE HECHA CON CÓDIGO Y NOSTALGIA ]</p>
           <h2>
             DISEÑADO Y DESARROLLADO
             <br />
-            POR <em>MARTÍN.</em>
+            POR <em>MARTÍN JARA CASTAÑEDA.</em>
           </h2>
           <span>
-            Proyecto personal de desarrollo: interfaces, juegos clásicos y software local.
+            Desarrollador de Neo-Vault. Creo experiencias digitales, interfaces y software con
+            identidad propia.
           </span>
-          <a href="https://github.com/mxrtnn/Neo-Vault" target="_blank" rel="noreferrer">
-            GITHUB DEL PROYECTO ↗
-          </a>
+          <div
+            className="landing-socials"
+            aria-label="Redes profesionales de Martín Jara Castañeda"
+          >
+            <a
+              href="https://www.linkedin.com/in/mart%C3%ADn-jara-casta%C3%B1eda-0bb552148/"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="LinkedIn de Martín Jara Castañeda"
+            >
+              <LinkedinIcon /> <span>LINKEDIN</span> <ArrowUpRight size={14} />
+            </a>
+            <a
+              href="https://github.com/mxrtnn"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub de mxrtnn"
+            >
+              <GithubIcon /> <span>GITHUB</span> <ArrowUpRight size={14} />
+            </a>
+            <a
+              href="https://github.com/mxrtnn/Neo-Vault"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Repositorio de Neo-Vault en GitHub"
+            >
+              <Gamepad2 size={19} /> <span>PROYECTO NEO-VAULT</span> <ArrowUpRight size={14} />
+            </a>
+          </div>
         </div>
         <div className="landing-footline">
-          <span>© 2026 NEO-VAULT · PROYECTO PERSONAL</span>
-          <span>BUILT WITH ♥ IN CHILE</span>
+          <span>© 2026 NEO-VAULT · DISEÑADO Y DESARROLLADO POR MARTÍN JARA CASTAÑEDA</span>
+          <span>HECHO CON ♥ EN CHILE</span>
         </div>
       </footer>
     </div>
